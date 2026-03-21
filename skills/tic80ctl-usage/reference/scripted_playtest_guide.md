@@ -1,28 +1,15 @@
 # Scripted Playtest Episodes
 
-Use `tic80ctl playtest` when you need to run one bounded gameplay experiment and inspect the resulting evidence.
+Use `tic80ctl playtest` for deterministic multi-frame validation. One episode should represent one route, one input timeline, and one artifact directory with enough evidence to decide the next change.
 
-Treat one episode as:
+Preferred loop:
 
-- one planned route or scenario
-- one deterministic input timeline
-- one artifact directory you can inspect afterward
-
-This is the right abstraction for agent-driven TIC-80 iteration. Prefer it over many tiny manual control calls when you want to validate gameplay, progression, or visual state across multiple frames.
-
-## Mental Model
-
-Think in this loop:
-
-1. load the cart
-2. run the cart if needed
-3. write a short episode script
-4. run one `playtest`
-5. inspect the returned artifacts
-6. revise the cart or the script
-7. rerun the same episode
-
-The goal is not to simulate live controller play. The goal is to author a compact, reproducible test route and collect evidence from the result.
+1. load and run the cart
+2. write a short episode script
+3. run one playtest
+4. inspect artifacts
+5. revise code or script
+6. rerun the same episode
 
 ## `tic80ctl playtest`
 
@@ -54,8 +41,6 @@ If the episode errors or times out, keep the artifact and inspect what was produ
 
 ## Episode Script API
 
-The script surface is intentionally small.
-
 Use only:
 
 - `frameadvance()`
@@ -66,18 +51,11 @@ Use only:
 
 ### `frameadvance()`
 
-Advance the game by exactly one frame.
-
-This:
-
-- consumes the currently prepared input
-- advances the cart one frame
-- captures the resulting frame artifact
-- increments the frame count
+Advances the game by exactly one frame, consumes the prepared input, captures the frame artifact, and increments the frame count.
 
 ### `set_input(input_table)`
 
-Target player 1 by default.
+Targets player 1 by default.
 
 Example:
 
@@ -88,7 +66,7 @@ frameadvance()
 
 ### `set_input(player_num, input_table)`
 
-Target another player explicitly.
+Targets another player explicitly.
 
 Example:
 
@@ -110,7 +88,7 @@ frameadvance()
 
 ### Input Semantics
 
-Remember:
+Rules:
 
 - unspecified buttons default to `false`
 - input is one-frame-only
@@ -120,18 +98,11 @@ Remember:
 
 ### `log(text)`
 
-Write script-authored route annotations to `log.txt`.
-
-Use it for:
-
-- route segment names
-- checkpoints
-- experiment labels
-- notes about expected behavior
+Writes route annotations to `log.txt`.
 
 ### `end_episode(status, message)`
 
-Terminate the episode deliberately.
+Terminates the episode deliberately.
 
 Examples:
 
@@ -141,7 +112,7 @@ end_episode("success", "reached exit")
 end_episode("failure", "player died")
 ```
 
-Use short, explicit status strings. The message should tell you what happened in plain language.
+Use short explicit status strings; the message should state what happened.
 
 ## Good Episode Style
 
@@ -152,7 +123,7 @@ Write scripts that model a real route:
 - log each segment with a short label
 - end with an explicit success or failure message
 
-This pattern is robust:
+Reusable helper:
 
 ```lua
 function hold(input, frames, label)
@@ -174,7 +145,7 @@ Good log labels:
 - `jump final gap`
 - `reach exit`
 
-Use labels that make failures easy to localize when you inspect `log.txt` and the screenshots.
+Use labels that make failures easy to localize in `log.txt` and the screenshots.
 
 ## Artifact Layout
 

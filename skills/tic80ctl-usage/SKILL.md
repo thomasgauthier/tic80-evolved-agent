@@ -54,22 +54,16 @@ This skill depends on local references under `reference/`.
 
 Useful references:
 
-- `reference/tic80_practical_workflow.md`
-  - console, reload, external-editor, and multi-file workflow notes
+- `reference/tic80_console_and_runtime.md`
+  - TIC-80 console commands, `eval`, runtime probing, script-cart usage, and `resume reload`
+- `reference/tic80_project_workflow.md`
+  - repo-root setup, external-editor flow, `require`-based multi-file projects, and shipping caveats
 - `reference/scripted_playtest_guide.md`
   - playtest episode usage and debugging
-- `reference/tic80_lua_api_quickref.md`
-  - quick reminders for common TIC-80 Lua APIs
-- `reference/official_tic80_learn_reference.md`
-  - broad TIC-80 reference, console commands, RAM layout, and API catalog
-- `reference/source_console.md`
-- `reference/source_reload.md`
-- `reference/source_external_editor.md`
-- `reference/source_require_workflow.md`
-- `reference/source_api.md`
-- `reference/source_api_cheatsheet.md`
+- `reference/tic80_api_reference.md`
+  - single authoritative TIC-80 callback, input, drawing, map, audio, memory, and debugging reference
 
-Use those when you need deeper TIC-80 behavior beyond the `tic80ctl` command surface itself.
+Read only the file that matches the current task. Do not load the whole `reference/` directory by default.
 
 ## Session Commands
 
