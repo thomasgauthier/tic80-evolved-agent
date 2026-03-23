@@ -22,7 +22,6 @@ cmd=(
 	--no-extensions
 	-e "$repo_root/pi_extensions/live-host-approval.ts"
 	-e "$repo_root/pi_extensions/selene-on-lua-write.ts"
-	-e "$repo_root/pi_extensions/tic80-first-pass-harness.ts"
 )
 
 if [[ $# -gt 0 ]]; then

@@ -12,6 +12,12 @@ This repo is a clean handoff for a specific method:
 
 The current proving ground is TIC-80 game creation with `tic80ctl`, but the method is more general than TIC-80.
 
+The current extension stack is:
+
+- [live-host-approval.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/live-host-approval.ts)
+- [selene-on-lua-write.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/selene-on-lua-write.ts)
+- [tic80-heuristic-suggestor.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/tic80-heuristic-suggestor.ts)
+
 ## Start Here
 
 - [START_HERE.md](/workspace/eval_based_iterative_loop/autoharness/START_HERE.md)

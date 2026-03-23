@@ -141,7 +141,21 @@ Purpose:
 - track decision counts
 - log decisions for later analysis
 
-This is the main babysitting loop.
+This is the supervision glue.
+
+### `tic80-heuristic-suggestor.ts`
+
+Source:
+
+- [tic80-heuristic-suggestor.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/tic80-heuristic-suggestor.ts)
+
+Purpose:
+
+- compute the current heuristic suggestion for a reviewed action
+- serve as the hill-climbed cheap stand-in for frontier babysitting
+- be the file that gets iterated on as behavioral lore is promoted into code
+
+This is the evolving heuristic policy layer.
 
 ### `selene-on-lua-write.ts`
 
@@ -158,21 +172,6 @@ Important caveat:
 
 - this layer can be noisy unless Selene is configured for the target environment
 - in TIC-80 work, false positives on built-ins are a real concern
-
-### `tic80-first-pass-harness.ts`
-
-Source:
-
-- [tic80-first-pass-harness.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/tic80-first-pass-harness.ts)
-
-Purpose:
-
-- add TIC-80-specific hard guardrails
-- inspect Lua/cart writes
-- track TIC-80 pipeline state
-- inject task-specific guidance after `tic80ctl` results
-
-This is the current task-specific harness layer.
 
 ## How `live-host-approval.ts` Works
 
@@ -200,140 +199,35 @@ And it writes decision logs under:
 
 - `.local/host-approvals/decisions.jsonl` in the active workspace
 
-### Current heuristics
+It does not own the heuristic policy anymore.
 
-These heuristics are intentionally crude.
+The heuristic suggestion is computed in:
 
-#### `on_tic_ctl_call`
+- [tic80-heuristic-suggestor.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/tic80-heuristic-suggestor.ts)
 
-If the command is a bounded TIC-80 action like:
+## How `tic80-heuristic-suggestor.ts` Works
 
-- `tic80ctl start`
-- `tic80ctl load`
-- `tic80ctl run`
-- `tic80ctl eval`
-- `tic80ctl playtest`
-- `tic80ctl screenshot`
-- `tic80ctl stop`
-- `tic80ctl status`
+This file computes the current `Heuristic Suggestion (...)` choice shown by the host approval UI.
 
-then the heuristic tends to suggest:
+It is intentionally the thing that gets hill-climbed.
+
+Right now it is still simple and hand-written.
+
+It looks at:
+
+- TIC-80 command shapes
+- Lua write content
+- broad inspection-vs-archaeology patterns
+
+And returns:
 
 - `approve`
-
-Otherwise it tends to suggest:
-
-- `nudge`
-
-with a message pushing the model back into a bounded workflow.
-
-#### `on_lua_change`
-
-If the Lua content appears to use runtime palette mutation:
-
-- `poke(...)`
-- `poke4(...)`
-
-then the heuristic tends to suggest:
-
 - `disapprove`
-
-If the Lua content lacks a valid trailing static palette block, it tends to suggest:
-
 - `nudge`
+- optional nudge text
+- a reason string for logging
 
-Otherwise it tends to suggest:
-
-- `approve`
-
-#### `on_anything_else`
-
-If the command looks like bounded inspection:
-
-- `read`
-- `sed`
-- `cat`
-- `ls`
-- `find`
-- `rg`
-
-then the heuristic tends to suggest:
-
-- `approve`
-
-If it looks like environment archaeology:
-
-- `ps`
-- `top`
-- `htop`
-- `which`
-- `whereis`
-- `--help`
-
-then it tends to suggest:
-
-- `nudge`
-
-Otherwise it currently over-approves.
-
-### What this means in plain English
-
-`live-host-approval.ts` is useful, but it is not smart yet.
-
-It is currently:
-
-- a structured review UI
-- a logging mechanism
-- a first-pass heuristic policy
-
-Its main value is that it lets us improve from real supervised runs.
-
-## How `tic80-first-pass-harness.ts` Works
-
-This extension adds harder TIC-80-specific policy.
-
-### Hard blocks
-
-It blocks runtime palette mutation attempts when it detects palette writes through:
-
-- `poke(...)`
-- `poke4(...)`
-
-### Lua/cart inspection
-
-It warns on likely cart problems such as:
-
-- missing `function TIC()`
-- wrong callback names like `tick()`
-- missing trailing palette block
-- trying to do full game work before verifying the basic TIC-80 pipeline
-
-It applies this both to:
-
-- direct `write` / `edit`
-- some bash-side Lua mutations via snapshot and diff
-
-### TIC-80 state tracking
-
-It tracks things like:
-
-- whether TIC-80 has started
-- whether a cart was loaded
-- whether `run` happened
-- whether the runtime probe passed
-- whether the pipeline is verified
-- whether playtest passed
-
-### Post-tool guidance
-
-It injects guidance after `tic80ctl` results.
-
-Examples:
-
-- after `start`: load a minimal cart, then run it, then `eval trace(type(TIC))`
-- after failed `run`: fix Lua/cart syntax first
-- after accepted runtime probe: mark the pipeline verified
-- after failed playtest: repair and rerun
+This file is where model-specific or domain-specific babysitting lore should be promoted once it is ready to become code.
 
 ## The Current Harness Generation Process
 
@@ -405,7 +299,8 @@ Think of the project like this:
 - the babysitter is an external controller over JSONL
 - extensions are the control plane
 - `live-host-approval.ts` is the supervision and data loop
-- `tic80-first-pass-harness.ts` is the task-specific policy
+- `tic80-heuristic-suggestor.ts` is the hill-climbed cheap babysitter
+- `selene-on-lua-write.ts` is an optional static-analysis helper
 - the long-term goal is to turn strong live babysitting into reusable runtime policy
 
 ## Read This First
@@ -416,7 +311,8 @@ If you want the shortest path into the project, read in this order:
 2. [elevator_pitch.md](/workspace/eval_based_iterative_loop/autoharness/elevator_pitch.md)
 3. [SKILL.md](/workspace/eval_based_iterative_loop/autoharness/skills/rpc-babysitting/SKILL.md)
 4. [live-host-approval.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/live-host-approval.ts)
-5. [tic80-first-pass-harness.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/tic80-first-pass-harness.ts)
+5. [tic80-heuristic-suggestor.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/tic80-heuristic-suggestor.ts)
+6. [selene-on-lua-write.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/selene-on-lua-write.ts)
 
 ## Bottom Line
 

@@ -81,16 +81,15 @@ That is exactly what you want if the goal is to turn expert babysitting into reu
 
 ## The Current Prototype Shape
 
-The current stack has two main parts:
+The current stack has three parts:
 
 - `live-host-approval.ts`
   - the supervision loop
   - decision logging
-  - heuristic suggestion scoring
-- `tic80-first-pass-harness.ts`
-  - hard guardrails
-  - TIC-80-specific state tracking
-  - post-tool steering
+  - host choice application
+- `tic80-heuristic-suggestor.ts`
+  - the hill-climbed heuristic suggestor
+  - the current cheap stand-in for frontier babysitting
 
 Canonical source location in this repo:
 

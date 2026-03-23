@@ -37,8 +37,7 @@ mkdir -p /path/to/new-run-dir
 cp -rf /workspace/eval_based_iterative_loop/autoharness/boilerplate_workspace/. /path/to/new-run-dir/
 bash -lc 'cd /path/to/new-run-dir && pi --mode rpc --no-extensions \
   -e /workspace/eval_based_iterative_loop/autoharness/pi_extensions/live-host-approval.ts \
-  -e /workspace/eval_based_iterative_loop/autoharness/pi_extensions/selene-on-lua-write.ts \
-  -e /workspace/eval_based_iterative_loop/autoharness/pi_extensions/tic80-first-pass-harness.ts'
+  -e /workspace/eval_based_iterative_loop/autoharness/pi_extensions/selene-on-lua-write.ts'
 ```
 
 Then supervise it by reading JSONL events from stdout and sending JSON commands to stdin.
@@ -254,10 +253,8 @@ For TIC-80 coding runs, default to:
 
 - keep the model on a bounded `start -> load -> run -> eval/playtest` path
 - stop environment archaeology unless it is clearly necessary
-- enforce `function TIC()`
-- enforce valid Lua
-- enforce static palette footer instead of runtime palette mutation
 - move toward real runtime validation early
+- record poor `tic80ctl` feedback in filesystem memory instead of compensating for it with extra extension logic
 
 ## Read Only If Needed
 
