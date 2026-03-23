@@ -109,15 +109,21 @@ They let us:
 The canonical layout in this repo is:
 
 - [README.md](/workspace/eval_based_iterative_loop/autoharness/README.md)
+- [START_HERE.md](/workspace/eval_based_iterative_loop/autoharness/START_HERE.md)
+- [SKILL.md](/workspace/eval_based_iterative_loop/autoharness/skills/rpc-babysitting/SKILL.md)
 - [elevator_pitch.md](/workspace/eval_based_iterative_loop/autoharness/elevator_pitch.md)
 - [what_why_how.md](/workspace/eval_based_iterative_loop/autoharness/what_why_how.md)
 - [pi_extensions](/workspace/eval_based_iterative_loop/autoharness/pi_extensions)
 - [boilerplate_workspace](/workspace/eval_based_iterative_loop/autoharness/boilerplate_workspace)
+- [launch_agent.sh](/workspace/eval_based_iterative_loop/autoharness/launch_agent.sh)
+- [state](/workspace/eval_based_iterative_loop/autoharness/state)
 
 Important note:
 
 - `pi_extensions/` is the canonical extension directory in this repo
 - old `.pi/extensions/...` references from previous experiments are historical, not canonical here
+- [SKILL.md](/workspace/eval_based_iterative_loop/autoharness/skills/rpc-babysitting/SKILL.md) owns execution procedure
+- the other `.md` files provide context, framing, and filesystem memory conventions
 
 ## The Current Extension Stack
 
@@ -329,63 +335,6 @@ Examples:
 - after accepted runtime probe: mark the pipeline verified
 - after failed playtest: repair and rerun
 
-## RPC Babysitter Protocol
-
-As babysitter, there are two classes of JSON you send.
-
-### 1. Agent-control commands
-
-Examples:
-
-```json
-{"type":"prompt","message":"Build a small TIC-80 penguin game."}
-```
-
-```json
-{"type":"steer","message":"Do not debug tic80ctl. Continue with load, then run."}
-```
-
-```json
-{"type":"follow_up","message":"Now simplify the game and make the player visible."}
-```
-
-```json
-{"type":"abort"}
-```
-
-### 2. Extension UI responses
-
-These answer `extension_ui_request` events.
-
-For `select`, `input`, and `editor`, reply with top-level `value`:
-
-```json
-{"type":"extension_ui_response","id":"REQ123","value":"Approve"}
-```
-
-```json
-{"type":"extension_ui_response","id":"REQ124","value":"Do not debug tic80ctl. Load penguin.lua, then run it."}
-```
-
-For `confirm`, reply with `confirmed`:
-
-```json
-{"type":"extension_ui_response","id":"REQ125","confirmed":true}
-```
-
-To cancel:
-
-```json
-{"type":"extension_ui_response","id":"REQ126","cancelled":true}
-```
-
-Critical rule:
-
-- do not reply with nested shapes like `response.selection`
-- the correct field is top-level `value`
-
-That exact mistake previously poisoned a supervised run, so this is a real operational footgun.
-
 ## The Current Harness Generation Process
 
 The current process is:
@@ -465,8 +414,9 @@ If you want the shortest path into the project, read in this order:
 
 1. [README.md](/workspace/eval_based_iterative_loop/autoharness/README.md)
 2. [elevator_pitch.md](/workspace/eval_based_iterative_loop/autoharness/elevator_pitch.md)
-3. [live-host-approval.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/live-host-approval.ts)
-4. [tic80-first-pass-harness.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/tic80-first-pass-harness.ts)
+3. [SKILL.md](/workspace/eval_based_iterative_loop/autoharness/skills/rpc-babysitting/SKILL.md)
+4. [live-host-approval.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/live-host-approval.ts)
+5. [tic80-first-pass-harness.ts](/workspace/eval_based_iterative_loop/autoharness/pi_extensions/tic80-first-pass-harness.ts)
 
 ## Bottom Line
 
